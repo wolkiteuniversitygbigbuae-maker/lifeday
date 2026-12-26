@@ -45,18 +45,21 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 18px;
+      margin-bottom: 12px;
     }
 
     label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
-    input[type="password"], input[type="search"] {
+    input[type="password"], input[type="search"], textarea {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid #CFC6B6;
       border-radius: 8px;
       font-size: 15px;
       background: #FCFBF8;
+      font-family: inherit;
     }
-    input:focus { outline: none; border-color: var(--navy); background: #fff; }
+    textarea { min-height: 110px; font-size: 13px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
 
     .btn-primary {
       width: 100%;
@@ -71,6 +74,19 @@
       cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1.5px solid var(--navy);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .err {
       display: none;
@@ -183,13 +199,24 @@
       <div class="sub" id="statusTxt">ለመክፈት የአመራር PIN ያስገቡ</div>
     </div>
 
-    <div id="loginBox" class="panel">
-      <div id="errBox" class="err"></div>
-      <form id="loginForm">
-        <label for="pinInput">የመክፈቻ PIN</label>
-        <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" required>
-        <button type="submit" id="loginBtn" class="btn-primary">ዝርዝሩን ክፈት</button>
-      </form>
+    <div id="loginBox">
+      <div class="panel">
+        <div id="errBox" class="err"></div>
+        <form id="loginForm">
+          <label for="pinInput">የመክፈቻ PIN</label>
+          <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" required>
+          <button type="submit" id="loginBtn" class="btn-primary">ዝርዝሩን ክፈት</button>
+        </form>
+        <button type="button" class="btn-secondary" onclick="togglePasteBox()">
+          ያለ API — ከGoogle Sheet ኮፒ አድርገህ ላክ
+        </button>
+      </div>
+
+      <div id="pastePanel" class="panel hidden">
+        <label for="pasteInput">ከGoogle Sheet የተቀዳውን (Ctrl+A → Ctrl+C) እዚህ ለጥፍ</label>
+        <textarea id="pasteInput" placeholder="ስም፣ ስልክና ጾታ ያለበትን የSheet ዝርዝር እዚህ ለጥፍ..."></textarea>
+        <button type="button" class="btn-primary" onclick="loadFromPaste()">ዝርዝሩን አዘጋጅ</button>
+      </div>
     </div>
 
     <div id="appBox" class="hidden">
@@ -226,6 +253,14 @@
       return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
+    function normalizePhone(raw) {
+      let clean = String(raw || '').replace(/[\s\-()]/g, '');
+      if (clean.startsWith('+251')) clean = '0' + clean.slice(4);
+      else if (clean.startsWith('251')) clean = '0' + clean.slice(3);
+      else if (/^[97]\d{8}$/.test(clean)) clean = '0' + clean;
+      return clean;
+    }
+
     function buildMessage(item) {
       const isF = item.gender === 'ሴት';
       if (isF) {
@@ -246,6 +281,44 @@
       el.style.display = 'block';
     }
 
+    function openWithList(list) {
+      DATA = list.map((item, idx) => ({ ...item, idx: idx, msg: buildMessage(item) }));
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('appBox').classList.remove('hidden');
+      render();
+    }
+
+    // CORSን የሚያልፍ JSONP ጥያቄ
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'smsCb_' + Date.now();
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('ጊዜው አለፈ። Apps Script ላይ New version Deploy መደረጉንና Anyone መሆኑን ያረጋግጡ።'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('APIው አልመለሰም። Code.gs ን አዘምነው New version Deploy ያድርጉ (ወይም ከታች ያለ API ይጠቀሙ)።'));
+        };
+
+        script.src = url + '&callback=' + cbName;
+        document.body.appendChild(script);
+      });
+    }
+
     document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       document.getElementById('errBox').style.display = 'none';
@@ -255,39 +328,50 @@
       btn.disabled = true;
       btn.textContent = 'እየተጫነ ነው...';
 
+      const url = `${API_URL}?pin=${encodeURIComponent(pin)}`;
       try {
-        const res = await fetch(`${API_URL}?pin=${encodeURIComponent(pin)}`, {
-          method: 'GET',
-          redirect: 'follow',
-          credentials: 'omit'
-        });
-        const rawText = await res.text();
-        let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error('Apps Script ትክክለኛ መረጃ አልመለሰም፤ Deploy (Anyone) መሆኑን ያረጋግጡ።');
-        }
-
+        const data = await fetchJsonp(url);
         if (!data.ok) {
           showErr(data.message || 'የተሳሳተ PIN ነው።');
         } else {
-          DATA = data.list.map((item, idx) => ({
-            ...item,
-            idx: idx,
-            msg: buildMessage(item)
-          }));
-          document.getElementById('loginBox').classList.add('hidden');
-          document.getElementById('appBox').classList.remove('hidden');
-          render();
+          openWithList(data.list);
         }
       } catch (err) {
-        showErr(err.message || 'ከGoogle Sheet ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትን ያረጋግጡ።');
+        showErr(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'ዝርዝሩን ክፈት';
       }
     });
+
+    function togglePasteBox() {
+      document.getElementById('pastePanel').classList.toggle('hidden');
+    }
+
+    function loadFromPaste() {
+      const raw = document.getElementById('pasteInput').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const list = [];
+      for (const line of lines) {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        let phoneIdx = -1, phone = '';
+        for (let i = 0; i < cols.length; i++) {
+          const p = normalizePhone(cols[i]);
+          if (/^0[79]\d{8}$/.test(p)) { phoneIdx = i; phone = p; break; }
+        }
+        if (phoneIdx === -1) continue;
+        const gender = cols.some(c => c.trim() === 'ሴት') ? 'ሴት' : 'ወንድ';
+        const name = (phoneIdx > 0 ? cols[phoneIdx - 1] : '').trim();
+        const id = (phoneIdx > 1 && /^LD/i.test(cols[phoneIdx - 2].trim())) ? cols[phoneIdx - 2].trim() : '';
+        if (!name) continue;
+        list.push({ n: list.length + 1, id, name, phone, gender });
+      }
+      if (!list.length) {
+        showErr('ትክክለኛ ስምና ስልክ ቁጥር አልተገኘም፤ ከGoogle Sheet ረድፎቹን ኮፒ አድርገው ይለጥፉ።');
+        return;
+      }
+      openWithList(list);
+    }
 
     function setRange(a, b, el) {
       rMin = a; rMax = b;
