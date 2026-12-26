@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F2544">
+  <title>የታኅሣሥ 18 SMS መላኪያ — ወ/ዩ ግቢ ጉባኤ</title>
+  <style>
+    :root {
+      --navy: #0F2544;
+      --crimson: #7D1B1B;
+      --green: #15803D;
+      --bg: #F4F1EA;
+      --card: #FFFFFF;
+      --border: #DDD5C7;
+      --ink: #1E1915;
+      --muted: #615548;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px 12px 48px;
+      line-height: 1.5;
+    }
+
+    .app { max-width: 520px; margin: 0 auto; }
+
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid #C59B27;
+    }
+    .header h1 { font-size: 17px; font-weight: 700; }
+    .header .sub { font-size: 12.5px; color: #E6C35C; margin-top: 4px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
+    input[type="password"], input[type="search"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #CFC6B6;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #FCFBF8;
+    }
+    input:focus { outline: none; border-color: var(--navy); background: #fff; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .err {
+      display: none;
+      background: #FEF2F2;
+      color: #991B1B;
+      border-left: 3px solid #991B1B;
+      padding: 9px 11px;
+      font-size: 13px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tabs button {
+      padding: 9px 4px;
+      border: 1.5px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs button.active { background: var(--navy); color: #fff; }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .toolbar input { flex: 1; padding: 9px 11px; font-size: 14px; }
+    .filter-btn {
+      padding: 9px 10px;
+      border: 1.5px solid #CFC6B6;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-btn.on { border-color: var(--crimson); color: var(--crimson); background: #FDF2F2; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--crimson);
+      border-radius: 9px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card.sent {
+      border-left-color: var(--green);
+      background: #F3FAF5;
+      opacity: 0.78;
+    }
+    .name { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .btn-sms {
+      padding: 9px 13px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--crimson);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .sent .btn-sms { background: var(--green); }
+    .btn-copy {
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid #CFC6B6;
+      background: #FAF8F4;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tip {
+      font-size: 12px;
+      color: var(--muted);
+      background: #EFE9DC;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>የታኅሣሥ 18 «የሕይወት ቀን» SMS መላኪያ</h1>
+      <div class="sub" id="statusTxt">ለመክፈት የአመራር PIN ያስገቡ</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginBox" class="panel">
+      <div id="errBox" class="err"></div>
+      <form id="loginForm">
+        <label for="pinInput">የመክፈቻ PIN</label>
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" required>
+        <button type="submit" id="loginBtn" class="btn-primary">ዝርዝሩን ክፈት</button>
+      </form>
+    </div>
+
+    <!-- SENDER LIST -->
+    <div id="appBox" class="hidden">
+      <div class="tip">
+        ማስታወሻ፦ ሊንኩን በ<strong>Chrome</strong> ከከፈታችሁ «SMS ላክ» ሲነካ ቀጥታ የSMS መላኪያውን ተሞልቶ ይከፍተዋል።
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="active" onclick="setRange(1, 55, this)">1–55</button>
+        <button type="button" onclick="setRange(56, 110, this)">56–110</button>
+        <button type="button" onclick="setRange(111, 165, this)">111–165</button>
+        <button type="button" onclick="setRange(166, 9999, this)">166+</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="በስም ወይም በስልክ ፈልግ..." oninput="render()">
+        <button type="button" id="pendingBtn" class="filter-btn" onclick="togglePending()">ያልተላከ ብቻ</button>
+      </div>
+
+      <div id="listBox"></div>
+    </div>
+  </div>
+
+  <script>
+    // ከአዲሱ Google Sheet Apps Script Deploy ያደረግከውን ሊንክ እዚህ አስገባ
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwo85bwV0fwqyKVBLHOtptrNytseP4lHXJGKkmQ6OVIb0odsgbxpA7oaM8s1b-V-0RLUg/exec';
+
+    let DATA = [];
+    const SENT = JSON.parse(localStorage.getItem('t18_gh_sms_sent') || '{}');
+    let rMin = 1, rMax = 55;
+    let onlyPending = false;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function buildMessage(item) {
+      const isF = item.gender === 'ሴት';
+      if (isF) {
+        return `ሰላመ እግዚአብሔር ይብዛልሽ ውድ እኅታችን ${item.name}፤\n\n` +
+          `ለነገ እሑድ ታኅሣሥ 18 «የሕይወት ቀን» በሰላም እንኳን አደረሰሽ! ከዛሬ ዋዜማው ጀምሮ የ18 ሰዓት ጾምሽን በሥርዓቱ ጠብቀሽ፣ በጸሎትና በሰላማዊ ሕሊና እንድትዘጋጂ እናሳስባለን። ከዛሬ ማታ ጀምሮ መምጣት የምትችዪ ከሆነ በአዳራሽ እንድትገኚ፣ ካልሆነም ነገ ጠዋት ለቅዳሴ በጊዜ እንድትመጪ በፍቅር እንጠብቅሻለን።\n\n` +
+          `በተጨማሪም የካፌ ተጠቃሚ ከሆንሽ፣ ለነገው የፍቅር ማዕድ ዝግጅት እንዲረዳን የዛሬ እራትሽን እንጀራ ብቻ በማውጣት ካፌ በር ጋር በ0907084738 ደውለሽ እንድታቀብዪን በትሕትና እንጠይቃለን።\n\n` +
+          `የአባላት እንክብካቤ ክፍል • ወ/ዩ ግቢ ጉባኤ`;
+      }
+      return `ሰላመ እግዚአብሔር ይብዛልህ ውድ ወንድማችን ${item.name}፤\n\n` +
+        `ለነገ እሑድ ታኅሣሥ 18 «የሕይወት ቀን» በሰላም እንኳን አደረሰህ! ከዛሬ ዋዜማው ጀምሮ የ18 ሰዓት ጾምህን በሥርዓቱ ጠብቀህ፣ በጸሎትና በሰላማዊ ሕሊና እንድትዘጋጅ እናሳስባለን። ከዛሬ ማታ ጀምሮ መምጣት የምትችል ከሆነ በአዳራሽ እንድትገኝ፣ ካልሆነም ነገ ጠዋት ለቅዳሴ በጊዜ እንድትመጣ በፍቅር እንጠብቅሃለን።\n\n` +
+        `በተጨማሪም የካፌ ተጠቃሚ ከሆንክ፣ ለነገው የፍቅር ማዕድ ዝግጅት እንዲረዳን የዛሬ እራትህን እንጀራ ብቻ በማውጣት ካፌ በር ጋር በ0907084738 ደውለህ እንድታቀብለን በትሕትና እንጠይቃለን።\n\n` +
+        `የአባላት እንክብካቤ ክፍል • ወ/ዩ ግቢ ጉባኤ`;
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById('errBox');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      document.getElementById('errBox').style.display = 'none';
+
+      if (!API_URL || API_URL === 'YOUR_NEW_APPS_SCRIPT_URL') {
+        return showErr('መጀመሪያ index.html ውስጥ API_URL ላይ የApps Script ሊንክህን አስገባ።');
+      }
+
+      const pin = document.getElementById('pinInput').value.trim();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'እየተጫነ ነው...';
+
+      try {
+        const res = await fetch(`${API_URL}?pin=${encodeURIComponent(pin)}`, { redirect: 'follow' });
+        const data = await res.json();
+        if (!data.ok) {
+          showErr(data.message || 'የተሳሳተ PIN ነው።');
+        } else {
+          DATA = data.list.map((item, idx) => ({
+            ...item,
+            idx: idx,
+            msg: buildMessage(item)
+          }));
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('appBox').classList.remove('hidden');
+          render();
+        }
+      } catch (err) {
+        showErr('ከGoogle Sheet ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትንና የDeploy ፍቃድን (Anyone) ያረጋግጡ።');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ዝርዝሩን ክፈት';
+      }
+    });
+
+    function setRange(a, b, el) {
+      rMin = a; rMax = b;
+      document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function togglePending() {
+      onlyPending = !onlyPending;
+      document.getElementById('pendingBtn').classList.toggle('on', onlyPending);
+      render();
+    }
+
+    function markSent(idx) {
+      const p = DATA[idx].phone;
+      SENT[p] = true;
+      localStorage.setItem('t18_gh_sms_sent', JSON.stringify(SENT));
+      setTimeout(render, 350);
+    }
+
+    function copyMsg(idx, btnEl) {
+      navigator.clipboard.writeText(DATA[idx].msg).then(function() {
+        btnEl.textContent = 'ተቀድቷል';
+        setTimeout(() => { btnEl.textContent = 'ኮፒ'; }, 1200);
+      });
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const totalSent = Object.keys(SENT).length;
+      document.getElementById('statusTxt').textContent =
+        `ጠቅላላ፦ ${DATA.length} ተማሪ • በዚህ ስልክ የተላከ፦ ${totalSent}`;
+
+      const items = DATA.filter(x => {
+        if (!q && (x.n < rMin || x.n > rMax)) return false;
+        if (q && !x.name.toLowerCase().includes(q) && !x.phone.includes(q)) return false;
+        if (onlyPending && SENT[x.phone]) return false;
+        return true;
+      });
+
+      const box = document.getElementById('listBox');
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">በዚህ ክፍል ውስጥ ያልተላከ ተማሪ የለም ✓</div>';
+        return;
+      }
+
+      const sep = isIOS ? '&body=' : '?body=';
+      box.innerHTML = items.map(x => {
+        const href = 'sms:' + x.phone + sep + encodeURIComponent(x.msg);
+        const cls = SENT[x.phone] ? 'card sent' : 'card';
+        const lbl = SENT[x.phone] ? 'ተልኳል ✓' : 'SMS ላክ';
+        return `<div class="${cls}">
+          <div>
+            <div class="name">${x.n}. ${esc(x.name)}</div>
+            <div class="meta">${esc(x.phone)}${x.id ? ' • ' + esc(x.id) : ''}</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-copy" onclick="copyMsg(${x.idx}, this)">ኮፒ</button>
+            <a class="btn-sms" href="${href}" onclick="markSent(${x.idx})">${lbl}</a>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
