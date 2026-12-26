@@ -183,7 +183,6 @@
       <div class="sub" id="statusTxt">ለመክፈት የአመራር PIN ያስገቡ</div>
     </div>
 
-    <!-- LOGIN -->
     <div id="loginBox" class="panel">
       <div id="errBox" class="err"></div>
       <form id="loginForm">
@@ -193,7 +192,6 @@
       </form>
     </div>
 
-    <!-- SENDER LIST -->
     <div id="appBox" class="hidden">
       <div class="tip">
         ማስታወሻ፦ ሊንኩን በ<strong>Chrome</strong> ከከፈታችሁ «SMS ላክ» ሲነካ ቀጥታ የSMS መላኪያውን ተሞልቶ ይከፍተዋል።
@@ -216,8 +214,7 @@
   </div>
 
   <script>
-    // ከአዲሱ Google Sheet Apps Script Deploy ያደረግከውን ሊንክ እዚህ አስገባ
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwo85bwV0fwqyKVBLHOtptrNytseP4lHXJGKkmQ6OVIb0odsgbxpA7oaM8s1b-V-0RLUg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwKkhbvWv2o9nYGMwA2rZyY01oolZE8d-c5MCU3nhueiSvAB8x5K7vHDMr0Tv3sE3RipQ/exec';
 
     let DATA = [];
     const SENT = JSON.parse(localStorage.getItem('t18_gh_sms_sent') || '{}');
@@ -253,18 +250,25 @@
       e.preventDefault();
       document.getElementById('errBox').style.display = 'none';
 
-      if (!API_URL || API_URL === 'YOUR_NEW_APPS_SCRIPT_URL') {
-        return showErr('መጀመሪያ index.html ውስጥ API_URL ላይ የApps Script ሊንክህን አስገባ።');
-      }
-
       const pin = document.getElementById('pinInput').value.trim();
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
       btn.textContent = 'እየተጫነ ነው...';
 
       try {
-        const res = await fetch(`${API_URL}?pin=${encodeURIComponent(pin)}`, { redirect: 'follow' });
-        const data = await res.json();
+        const res = await fetch(`${API_URL}?pin=${encodeURIComponent(pin)}`, {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit'
+        });
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Apps Script ትክክለኛ መረጃ አልመለሰም፤ Deploy (Anyone) መሆኑን ያረጋግጡ።');
+        }
+
         if (!data.ok) {
           showErr(data.message || 'የተሳሳተ PIN ነው።');
         } else {
@@ -278,7 +282,7 @@
           render();
         }
       } catch (err) {
-        showErr('ከGoogle Sheet ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትንና የDeploy ፍቃድን (Anyone) ያረጋግጡ።');
+        showErr(err.message || 'ከGoogle Sheet ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትን ያረጋግጡ።');
       } finally {
         btn.disabled = false;
         btn.textContent = 'ዝርዝሩን ክፈት';
@@ -306,10 +310,28 @@
     }
 
     function copyMsg(idx, btnEl) {
-      navigator.clipboard.writeText(DATA[idx].msg).then(function() {
+      const text = DATA[idx].msg;
+      const done = () => {
         btnEl.textContent = 'ተቀድቷል';
         setTimeout(() => { btnEl.textContent = 'ኮፒ'; }, 1200);
-      });
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
     }
 
     function render() {
